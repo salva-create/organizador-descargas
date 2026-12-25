@@ -1,0 +1,19 @@
+# Archivos que NO se suben a GitHub (traen rutas y nombres de archivos personales)
+registro.txt
+registro_prueba.txt
+bitacora.txt
+bitacora_prueba.txt
+
+# Carpetas falsas de práctica (se crean con: python crear_prueba.py)
+prueba/descargas/
+prueba/escuela/
+prueba/personal/
+prueba/buzon/
+
+# Archivos que Python crea solo
+__pycache__/
+
+# Notas personales del proyecto y práctica
+PLAN.md
+hola.py
+para-github/

@@ -63,6 +63,7 @@ python organizador.py --ayuda                 # muestra la ayuda
 ### 3. (Opcional) Que corra solo todos los días
 El modo `--automatico` mueve de verdad, **no toca lo que usaste en la última hora** (por si sigues
 trabajando en ello) y escribe todo en `bitacora.txt`, porque cuando corre solo no hay pantalla.
+Si acomodó algo, te **avisa con una notificación de Windows** (se apaga con `MOSTRAR_AVISOS = False`).
 
 Para que corra a las 7:00 am y a las 11:00 pm, abre **PowerShell** en la carpeta del programa y pega esto:
 
@@ -109,5 +110,5 @@ Con `--prueba`, el programa usa su propio registro y nunca toca tus carpetas rea
 ## 🐍 Lo que aprendí haciéndolo
 Variables, listas, diccionarios, `if`/`elif`, `for`, `while`, `break`/`continue`, funciones (`def` y `return`),
 `pathlib`, `shutil`, leer y escribir archivos (`open` y `with`), quitar acentos con `unicodedata`,
-`try`/`except`, argumentos de la terminal (`sys.argv`), fechas con `datetime`
-y el Programador de tareas de Windows.
+`try`/`except`, argumentos de la terminal (`sys.argv`), fechas con `datetime`,
+correr otros programas con `subprocess` (para las notificaciones) y el Programador de tareas de Windows.

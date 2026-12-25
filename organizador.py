@@ -18,11 +18,17 @@
 # shutil      -> para mover archivos
 # datetime    -> para saber la fecha y la hora
 # sys         -> para leer las opciones que escribes al correr el programa (--de-verdad, etc.)
+# subprocess  -> para correr OTRO programa desde Python (aquí: PowerShell, para el aviso)
+# base64      -> para "empacar" un texto de forma que viaje sin problemas de comillas o acentos
+# escape      -> para que caracteres como & o < no rompan el texto del aviso
 from pathlib import Path
 import unicodedata
 import shutil
 from datetime import datetime
 import sys
+import subprocess
+import base64
+from xml.sax.saxutils import escape
 
 
 # ===================== CONFIGURACIÓN =====================
@@ -41,6 +47,9 @@ BUZON_REAL = Path.home() / "Documents" / "Por acomodar"
 # En modo automático, solo se acomodan los archivos que NO se han tocado en estos minutos,
 # para no mover algo en lo que todavía estás trabajando.
 MINUTOS_DE_ESPERA = 60
+
+# En modo automático, ¿mostrar una notificación de Windows cuando acomode algo?
+MOSTRAR_AVISOS = True
 
 # Path(__file__).parent = "la carpeta donde está guardado este programa"
 CARPETA_PROYECTO = Path(__file__).parent
@@ -328,6 +337,44 @@ def minutos_desde_que_se_toco(archivo):
     return (ahora - ultimo_cambio) / 60  # segundos -> minutos
 
 
+# Python no sabe mostrar notificaciones de Windows por sí solo, pero PowerShell sí.
+# Este es el "guion" de PowerShell que muestra el aviso; __TITULO__ y __MENSAJE__ se
+# reemplazan por el texto de verdad antes de correrlo.
+GUION_AVISO = """
+[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+$xml.LoadXml('<toast><visual><binding template="ToastGeneric"><text>__TITULO__</text><text>__MENSAJE__</text></binding></visual></toast>')
+$aviso = [Windows.UI.Notifications.ToastNotification]::new($xml)
+$app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show($aviso)
+"""
+
+
+def avisar(titulo, mensaje):
+    """Muestra una notificación de Windows (la cajita que sale abajo a la derecha)."""
+    # escape() cambia los símbolos peligrosos por códigos seguros: & -> &amp;  ' -> &apos;
+    # Si no lo hiciéramos, un archivo llamado "Ana & Luis.pdf" rompería el aviso.
+    seguros = {"'": "&apos;", '"': "&quot;"}
+    guion = GUION_AVISO.replace("__TITULO__", escape(titulo, seguros))
+    guion = guion.replace("__MENSAJE__", escape(mensaje, seguros))
+
+    # PowerShell acepta el guion "empacado" en base64: así no hay líos con comillas ni acentos.
+    empacado = base64.b64encode(guion.encode("utf-16-le")).decode("ascii")
+
+    try:
+        # subprocess.run() corre otro programa y espera a que termine.
+        # CREATE_NO_WINDOW = que no se asome ninguna ventana negra.
+        subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", empacado],
+            creationflags=subprocess.CREATE_NO_WINDOW,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        # Si el aviso falla, no pasa nada grave: los archivos ya se acomodaron.
+        print("  (no pude mostrar el aviso:", error, ")")
+
+
 def juntar_archivos(carpeta):
     """Devuelve la lista de archivos que sí se pueden organizar (sin carpetas ni descargas a medias)."""
     archivos = []
@@ -381,6 +428,7 @@ def organizar():
     a_personal = 0
     por_tipo = 0
     errores = 0
+    movidos = []   # nombres de lo que sí se movió, para el aviso
 
     for archivo in archivos:
         destino = decidir_destino(archivo)
@@ -408,6 +456,7 @@ def organizar():
 
             anotar(corrida, archivo, ruta_final)
             print(f"  Movido  {archivo.name:32} ->  {donde}/{ruta_final.name}")
+            movidos.append(f"{archivo.name} -> {donde}")   # para el aviso
 
         if destino == CARPETA_PERSONAL:
             a_personal += 1
@@ -426,6 +475,19 @@ def organizar():
         print()
         print("Esto fue solo un SIMULACRO. Si todo se ve bien, muévelos de verdad con:")
         print(f"    python organizador.py --de-verdad{EXTRA}")
+
+    # El aviso: solo en automático, y solo si pasó algo (para no molestarte por nada).
+    if AUTOMATICO and MOSTRAR_AVISOS and (len(movidos) > 0 or errores > 0):
+        titulo = f"Organizador: acomodé {len(movidos)} archivo(s)"
+        # [:3] = solo los primeros 3, para que el aviso no sea larguísimo.
+        # "\n".join(lista) junta los textos de la lista, uno por renglón.
+        mensaje = "\n".join(movidos[:3])
+        if len(movidos) > 3:
+            mensaje += f"\n...y {len(movidos) - 3} más (ver bitacora.txt)"
+        if errores > 0:
+            mensaje += f"\n{errores} no se pudieron mover (¿estaban abiertos?)"
+        avisar(titulo, mensaje)
+        print("  (mostré un aviso en Windows)")
 
 
 def deshacer():

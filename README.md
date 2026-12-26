@@ -60,6 +60,11 @@ python organizador.py --ayuda                 # muestra la ayuda
 
 **Siempre corre primero el simulacro** y revisa la lista antes de usar `--de-verdad`.
 
+**El botón:** `Acomodar ahora.bat` hace lo mismo que `--de-verdad` con un **doble clic**, sin abrir
+la terminal. Abre una ventana, acomoda todo en ese momento (aunque lo hayas usado hace poco)
+y te enseña el resumen. Para tenerlo a la mano, haz clic derecho sobre él →
+"Mostrar más opciones" → "Enviar a" → "Escritorio (crear acceso directo)".
+
 ### 3. (Opcional) Que corra solo todos los días
 El modo `--automatico` mueve de verdad, **no toca lo que usaste en la última hora** (por si sigues
 trabajando en ello) y escribe todo en `bitacora.txt`, porque cuando corre solo no hay pantalla.
@@ -103,6 +108,7 @@ Con `--prueba`, el programa usa su propio registro y nunca toca tus carpetas rea
 | Archivo | Qué es |
 |---|---|
 | `organizador.py` | El programa |
+| `Acomodar ahora.bat` | El botón: acomoda todo con doble clic |
 | `crear_prueba.py` | Crea (o reinicia) las carpetas falsas de práctica |
 | `prueba/ESPERADO.md` | La hoja de respuestas de las pruebas |
 | `.gitignore` | Lista de archivos que **no** se suben (registro, bitácora, carpetas de prueba) |

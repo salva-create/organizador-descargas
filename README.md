@@ -65,6 +65,46 @@ la terminal. Abre una ventana, acomoda todo en ese momento (aunque lo hayas usad
 y te enseña el resumen. Para tenerlo a la mano, haz clic derecho sobre él →
 "Mostrar más opciones" → "Enviar a" → "Escritorio (crear acceso directo)".
 
+### 🪟 O usa la ventana
+
+`ventana.pyw` es una mini app con botones (hecha con `tkinter`, que ya viene con Python):
+
+```
+┌─ Organizador de Descargas ─────────────────────────────────────┐
+│ 🕒 Última corrida automática: hoy 7:00 am (2 archivo(s))        │
+│ [👀 Ver qué haría] [✅ Acomodar ahora] [↩️ Deshacer la última vez]│
+│ [📄 Ver bitácora]  [🏫 Abrir mi escuela]                         │
+│  Archivo                    │ A dónde va                        │
+│  tarea historia.docx        │ escuela/Historia                  │
+│  foto.jpg                   │ descargas/Imagenes                │
+│ ✅ Acomodé 2 archivo(s) → 1 a la escuela, 0 a personal, 1 por tipo│
+└────────────────────────────────────────────────────────────────┘
+```
+
+| Botón | Qué hace |
+|---|---|
+| 👀 **Ver qué haría** | El simulacro, en la tabla (azul = escuela, morado = personal, negro = por tipo) |
+| ✅ **Acomodar ahora** | Mueve de verdad y enseña lo que movió (en rojo lo que no se pudo) |
+| ↩️ **Deshacer la última vez** | Pregunta "¿Seguro?" y regresa todo a su lugar |
+| 📄 **Ver bitácora** | Abre `bitacora.txt` (lo que hicieron las corridas automáticas) |
+| 🏫 **Abrir mi escuela** | Abre la carpeta de la escuela |
+
+En la tabla: **doble clic** abre el archivo, y **clic derecho** abre la carpeta donde está.
+Por seguridad, los programas (`.exe`, `.msi`, `.bat`…) no se abren: solo se enseña su carpeta.
+Arriba dice cuándo fue la última corrida automática y el último movimiento.
+
+Para abrirla:
+```
+python ventana.pyw            # con tus carpetas de verdad
+python ventana.pyw --prueba   # con las carpetas falsas de práctica
+```
+Para abrirla con doble clic y **sin la terminal negra**, crea un acceso directo en el Escritorio
+(clic derecho → Nuevo → Acceso directo) con esto, cambiando las rutas por las tuyas:
+```
+"C:\ruta\a\pythonw.exe" "C:\ruta\al\proyecto\ventana.pyw"
+```
+(Para saber dónde está tu `pythonw.exe`, escribe en PowerShell: `(Get-Command pythonw).Source`)
+
 ### 3. (Opcional) Que corra solo todos los días
 El modo `--automatico` mueve de verdad, **no toca lo que usaste en la última hora** (por si sigues
 trabajando en ello) y escribe todo en `bitacora.txt`, porque cuando corre solo no hay pantalla.
@@ -107,7 +147,8 @@ Con `--prueba`, el programa usa su propio registro y nunca toca tus carpetas rea
 
 | Archivo | Qué es |
 |---|---|
-| `organizador.py` | El programa |
+| `organizador.py` | El programa (las reglas; también se puede usar desde otro programa con `import organizador`) |
+| `ventana.pyw` | La ventana con botones |
 | `Acomodar ahora.bat` | El botón: acomoda todo con doble clic |
 | `crear_prueba.py` | Crea (o reinicia) las carpetas falsas de práctica |
 | `prueba/ESPERADO.md` | La hoja de respuestas de las pruebas |
@@ -118,3 +159,8 @@ Variables, listas, diccionarios, `if`/`elif`, `for`, `while`, `break`/`continue`
 `pathlib`, `shutil`, leer y escribir archivos (`open` y `with`), quitar acentos con `unicodedata`,
 `try`/`except`, argumentos de la terminal (`sys.argv`), fechas con `datetime`,
 correr otros programas con `subprocess` (para las notificaciones) y el Programador de tareas de Windows.
+
+Y con la ventana: `import` de mi propio archivo con `if __name__ == "__main__":`, funciones con valores
+por defecto, listas de diccionarios, interfaces con `tkinter` (`Frame`, `pack`, `grid`, `Treeview`,
+`Menu`, `messagebox`), eventos con `command=` y `bind`, `lambda`, listas por comprensión,
+`try`/`finally`, `strptime` y `timedelta`, y la diferencia entre `python` y `pythonw`.

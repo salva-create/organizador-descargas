@@ -1,6 +1,12 @@
 # ============================================================
 #  Organizador automático de Descargas
-#  Paso 9: buzón "Por acomodar" + modo automático (7:00 am y 11:00 pm)
+#  Paso V1: listo para que OTRO programa (la ventana) use sus reglas
+#
+#  Se puede usar de dos formas:
+#   1. Desde la terminal (como siempre): python organizador.py ...
+#   2. Desde otro programa de Python:    import organizador
+#                                        organizador.configurar(prueba=True)
+#                                        resultados = organizador.organizar()
 #
 #  Cómo usarlo (desde la carpeta del proyecto):
 #     python organizador.py                         -> simulacro: solo dice qué haría
@@ -123,72 +129,44 @@ Agrega --prueba a cualquiera para usar las carpetas FALSAS de práctica.
 """
 # Las comillas triples (""") permiten escribir un texto de varios renglones.
 
-# sys.argv es una LISTA con lo que escribiste en la terminal:
-#   python organizador.py --deshacer --prueba
-#   sys.argv = ["organizador.py", "--deshacer", "--prueba"]
-# [1:] = "desde el segundo hasta el final" (el primero es el nombre del programa y no nos sirve).
-ARGUMENTOS = sys.argv[1:]
-
-# --- Modo automático: lo primero de todo ---
-# Cuando lo corre el Programador de tareas no hay ventana, así que lo que el programa "imprime"
-# no lo vería nadie (y con pythonw hasta daría error). Por eso, ANTES de cualquier print,
-# cambiamos la "salida" del programa: en vez de la pantalla, un archivo de texto (la bitácora).
-AUTOMATICO = "--automatico" in ARGUMENTOS
-if AUTOMATICO:
-    if "--prueba" in ARGUMENTOS:
-        ARCHIVO_BITACORA = CARPETA_PROYECTO / "bitacora_prueba.txt"
-    else:
-        ARCHIVO_BITACORA = CARPETA_PROYECTO / "bitacora.txt"
-    # sys.stdout = a dónde van los print.  sys.stderr = a dónde van los mensajes de error.
-    # "a" = agregar al final, para que se junte la historia de todas las veces que corre.
-    bitacora = open(ARCHIVO_BITACORA, "a", encoding="utf-8")
-    sys.stdout = bitacora
-    sys.stderr = bitacora
-    print()
-    print("#" * 70)   # "#" * 70 = el símbolo # repetido 70 veces: una rayita para separar
-    print("Corrida automática:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
-
 OPCIONES_VALIDAS = ["--de-verdad", "--deshacer", "--prueba", "--ayuda", "--automatico"]
-for argumento in ARGUMENTOS:
-    if argumento not in OPCIONES_VALIDAS:
-        # Si escribes mal una opción (por ejemplo --deverdad), es mejor PARAR que adivinar.
-        print(f'No conozco la opción "{argumento}".')
-        print(AYUDA)
-        sys.exit(1)  # sys.exit() termina el programa aquí mismo (1 = "terminó con error")
 
-if "--ayuda" in ARGUMENTOS:
-    print(AYUDA)
-    sys.exit(0)  # 0 = "terminó bien"
 
-if AUTOMATICO and "--deshacer" in ARGUMENTOS:
-    print("--automatico solo sirve para organizar, no para deshacer.")
-    sys.exit(1)
+def configurar(prueba=False, simulacro=True, automatico=False):
+    """Escoge con qué carpetas se trabaja y en qué modo. La usan main() y la ventana.
 
-# Por seguridad, el simulacro es lo normal: para mover hay que PEDIRLO con --de-verdad
-# (el modo automático también mueve de verdad: para eso existe).
-# "or" = "o": basta con que UNA de las dos cosas sea cierta.
-MODO_SIMULACRO = not ("--de-verdad" in ARGUMENTOS or AUTOMATICO)
+    Los valores después del = son los que se usan si no dices nada ("valores por defecto"):
+    lo más seguro es carpetas reales pero en SIMULACRO, sin mover nada.
+    """
+    # global = "voy a cambiar estas variables de AFUERA de la función" (las demás funciones las leen).
+    global CARPETA_DESCARGAS, CARPETA_ESCUELA, CARPETA_PERSONAL, CARPETA_BUZON
+    global ARCHIVO_REGISTRO, ARCHIVO_BITACORA, EXTRA, MODO_SIMULACRO, AUTOMATICO
 
-if "--deshacer" in ARGUMENTOS:
-    ACCION = "deshacer"
-else:
-    ACCION = "organizar"
+    MODO_SIMULACRO = simulacro
+    AUTOMATICO = automatico
 
-if "--prueba" in ARGUMENTOS:
-    CARPETA_DESCARGAS = CARPETA_PROYECTO / "prueba" / "descargas"
-    CARPETA_ESCUELA = CARPETA_PROYECTO / "prueba" / "escuela"
-    CARPETA_PERSONAL = CARPETA_PROYECTO / "prueba" / "personal"
-    CARPETA_BUZON = CARPETA_PROYECTO / "prueba" / "buzon"
-    # Un registro aparte, para que practicar nunca se revuelva con lo real.
-    ARCHIVO_REGISTRO = CARPETA_PROYECTO / "registro_prueba.txt"
-    EXTRA = " --prueba"   # para que los consejos que imprime el programa incluyan --prueba
-else:
-    EXTRA = ""
-    CARPETA_DESCARGAS = DESCARGAS_REAL
-    CARPETA_ESCUELA = ESCUELA_REAL
-    CARPETA_PERSONAL = PERSONAL_REAL
-    CARPETA_BUZON = BUZON_REAL
-    ARCHIVO_REGISTRO = CARPETA_PROYECTO / "registro.txt"
+    if prueba:
+        CARPETA_DESCARGAS = CARPETA_PROYECTO / "prueba" / "descargas"
+        CARPETA_ESCUELA = CARPETA_PROYECTO / "prueba" / "escuela"
+        CARPETA_PERSONAL = CARPETA_PROYECTO / "prueba" / "personal"
+        CARPETA_BUZON = CARPETA_PROYECTO / "prueba" / "buzon"
+        # Un registro y una bitácora aparte, para que practicar nunca se revuelva con lo real.
+        ARCHIVO_REGISTRO = CARPETA_PROYECTO / "registro_prueba.txt"
+        ARCHIVO_BITACORA = CARPETA_PROYECTO / "bitacora_prueba.txt"
+        EXTRA = " --prueba"   # para que los consejos que imprime el programa incluyan --prueba
+    else:
+        CARPETA_DESCARGAS = DESCARGAS_REAL
+        CARPETA_ESCUELA = ESCUELA_REAL
+        CARPETA_PERSONAL = PERSONAL_REAL
+        CARPETA_BUZON = BUZON_REAL
+        ARCHIVO_REGISTRO = CARPETA_PROYECTO / "registro.txt"
+        ARCHIVO_BITACORA = CARPETA_PROYECTO / "bitacora.txt"
+        EXTRA = ""
+
+
+# Al abrir el archivo se usa lo más seguro. Así, si otro programa hace "import organizador",
+# las variables ya existen y nada se mueve hasta que alguien lo pida.
+configurar()
 # =========================================================
 
 
@@ -400,7 +378,14 @@ def juntar_archivos(carpeta):
 
 
 def organizar():
-    """Acomoda los archivos de Descargas y anota cada movimiento en el registro."""
+    """Acomoda los archivos de Descargas y anota cada movimiento en el registro.
+
+    Devuelve una LISTA DE DICCIONARIOS, uno por archivo (como un arreglo de objetos en JavaScript):
+      {"archivo": "tarea mate.pdf", "donde": "escuela/Matematicas", "grupo": "escuela", "estado": "movido",
+       "ruta": "C:/.../Matematicas/tarea mate.pdf"}
+    "grupo" es "escuela", "personal" o "tipo".  "estado" es "simulacro", "movido" o "error".
+    "ruta" es dónde está el archivo AHORITA (antes de moverlo, o ya movido): la ventana la usa para abrirlo.
+    """
     # La fecha y hora de AHORA, como texto: "2026-12-24 18:30:05".
     # Todos los archivos que se muevan en esta vuelta llevan la misma "corrida",
     # así el deshacer sabe cuáles se movieron juntos.
@@ -429,6 +414,7 @@ def organizar():
     por_tipo = 0
     errores = 0
     movidos = []   # nombres de lo que sí se movió, para el aviso
+    resultados = []   # lo que se devuelve al final: un diccionario por archivo
 
     for archivo in archivos:
         destino = decidir_destino(archivo)
@@ -437,10 +423,18 @@ def organizar():
         # en vez de la ruta larguísima completa.
         if destino == CARPETA_PERSONAL:
             donde = "personal"
+            grupo = "personal"
         elif destino.parent == CARPETA_ESCUELA:
             donde = f"escuela/{destino.name}"
+            grupo = "escuela"
         else:
             donde = f"descargas/{destino.name}"
+            grupo = "tipo"
+
+        # El diccionario de este archivo. El "estado" lo cambiamos abajo según lo que pase.
+        resultado = {"archivo": archivo.name, "donde": donde, "grupo": grupo, "estado": "simulacro",
+                     "ruta": str(archivo)}   # str() = la ruta como texto
+        resultados.append(resultado)
 
         if MODO_SIMULACRO:
             print(f"  Movería {archivo.name:32} ->  {donde}")
@@ -452,15 +446,19 @@ def organizar():
             except OSError as error:
                 print(f"  ERROR   {archivo.name:32} no se pudo mover ({error})")
                 errores += 1
+                resultado["estado"] = "error"   # así se cambia un valor de un diccionario
                 continue  # este no se movió: no lo anotamos ni lo contamos
 
             anotar(corrida, archivo, ruta_final)
             print(f"  Movido  {archivo.name:32} ->  {donde}/{ruta_final.name}")
             movidos.append(f"{archivo.name} -> {donde}")   # para el aviso
+            resultado["estado"] = "movido"
+            resultado["nombre_final"] = ruta_final.name   # por si quedó como "tarea mate (2).pdf"
+            resultado["ruta"] = str(ruta_final)            # ahora el archivo vive aquí
 
-        if destino == CARPETA_PERSONAL:
+        if grupo == "personal":
             a_personal += 1
-        elif destino.parent == CARPETA_ESCUELA:
+        elif grupo == "escuela":
             a_la_escuela += 1   # += 1 es "súmale uno" (igual que en JavaScript)
         else:
             por_tipo += 1
@@ -489,12 +487,20 @@ def organizar():
         avisar(titulo, mensaje)
         print("  (mostré un aviso en Windows)")
 
+    return resultados
+
 
 def deshacer():
-    """Regresa a su lugar los archivos de la ÚLTIMA corrida del registro."""
+    """Regresa a su lugar los archivos de la ÚLTIMA corrida del registro.
+
+    Devuelve una lista de diccionarios, uno por archivo:
+      {"archivo": "tarea mate.pdf", "donde": "descargas", "estado": "regresado", "ruta": "C:/.../tarea mate.pdf"}
+    "estado" es "simulacro", "regresado", "error" o "no encontrado". Si no hay nada que deshacer: [].
+    "ruta" es dónde está el archivo AHORITA.
+    """
     if not ARCHIVO_REGISTRO.exists():
         print("No hay registro todavía: no hay nada que deshacer.")
-        return  # un return sin nada = "sal de la función aquí mismo"
+        return []  # [] = lista vacía: "no hice nada"
 
     # "r" = read (leer). .read() trae todo el texto y .splitlines() lo parte en renglones.
     with open(ARCHIVO_REGISTRO, "r", encoding="utf-8") as registro:
@@ -502,7 +508,7 @@ def deshacer():
 
     if len(renglones) == 0:
         print("El registro está vacío: no hay nada que deshacer.")
-        return
+        return []
 
     # [-1] = el ÚLTIMO elemento de la lista (los negativos cuentan desde el final).
     # .split("\t") parte el renglón en sus 3 partes, y [0] es la primera: la corrida.
@@ -524,6 +530,7 @@ def deshacer():
     print()
 
     regresados = 0
+    resultados = []   # lo que se devuelve al final: un diccionario por archivo
     # Los que no se puedan regresar ahorita (por ejemplo, si están abiertos) se quedan
     # en el registro, para intentarlo otra vez la próxima.
     pendientes = []
@@ -534,9 +541,14 @@ def deshacer():
         origen = Path(origen)    # el texto lo volvemos ruta otra vez
         destino = Path(destino)
 
+        resultado = {"archivo": destino.name, "donde": origen.parent.name, "estado": "simulacro",
+                     "ruta": str(destino)}
+        resultados.append(resultado)
+
         if not destino.exists():
             # Puede pasar si tú ya moviste o borraste ese archivo a mano.
             print(f"  (no encontré {destino.name}: quizá lo moviste o lo borraste; me lo salto)")
+            resultado["estado"] = "no encontrado"
             continue  # continue = "sáltate al siguiente renglón del for"
 
         if MODO_SIMULACRO:
@@ -549,8 +561,11 @@ def deshacer():
             except OSError as error:
                 print(f"  ERROR      {destino.name:32} no se pudo regresar ({error})")
                 pendientes.append(renglon)
+                resultado["estado"] = "error"
                 continue
             print(f"  Regresado  {destino.name:32} ->  {ruta_final.parent.name}/{ruta_final.name}")
+            resultado["estado"] = "regresado"
+            resultado["ruta"] = str(ruta_final)
         regresados += 1
 
     if not MODO_SIMULACRO:
@@ -572,23 +587,87 @@ def deshacer():
         print("Esto fue solo un SIMULACRO. Para regresarlos de verdad:")
         print(f"    python organizador.py --deshacer --de-verdad{EXTRA}")
 
+    return resultados
+
+
+def carpetas_que_faltan():
+    """Devuelve la lista de carpetas que NO existen (si todo está bien, la lista viene vacía).
+
+    Revisión de seguridad: si una carpeta no existe (por ejemplo, el semestre que viene
+    tu carpeta se llama distinto), mejor PARAR antes de mover nada.
+    Si no paráramos, mkdir crearía una carpeta de la escuela nueva y vacía por error.
+    """
+    faltan = []
+    for carpeta in [CARPETA_DESCARGAS, CARPETA_ESCUELA, CARPETA_PERSONAL, CARPETA_BUZON]:
+        if not carpeta.is_dir():
+            faltan.append(carpeta)
+    return faltan
+
 
 def main():
-    """El programa principal: revisa que todo esté en orden y escoge qué hacer según ACCION."""
-    if ACCION == "organizar":
-        # Revisión de seguridad: si una carpeta no existe (por ejemplo, el semestre que viene
-        # tu carpeta se llama distinto), mejor PARAR antes de mover nada.
-        # Si no paráramos, mkdir crearía una carpeta de la escuela nueva y vacía por error.
-        for carpeta in [CARPETA_DESCARGAS, CARPETA_ESCUELA, CARPETA_PERSONAL, CARPETA_BUZON]:
-            if not carpeta.is_dir():
-                print("No encuentro esta carpeta:", carpeta)
-                print("Revisa el nombre en la CONFIGURACIÓN de organizador.py.")
-                sys.exit(1)
-        organizar()
-    else:
+    """El programa de la TERMINAL: lee las opciones que escribiste y escoge qué hacer."""
+    # sys.argv es una LISTA con lo que escribiste en la terminal:
+    #   python organizador.py --deshacer --prueba
+    #   sys.argv = ["organizador.py", "--deshacer", "--prueba"]
+    # [1:] = "desde el segundo hasta el final" (el primero es el nombre del programa y no nos sirve).
+    argumentos = sys.argv[1:]
+    automatico = "--automatico" in argumentos
+
+    # Por seguridad, el simulacro es lo normal: para mover hay que PEDIRLO con --de-verdad
+    # (el modo automático también mueve de verdad: para eso existe).
+    # "or" = "o": basta con que UNA de las dos cosas sea cierta.
+    configurar(
+        prueba="--prueba" in argumentos,
+        simulacro=not ("--de-verdad" in argumentos or automatico),
+        automatico=automatico,
+    )
+
+    # --- Modo automático: lo primero de todo ---
+    # Cuando lo corre el Programador de tareas no hay ventana, así que lo que el programa "imprime"
+    # no lo vería nadie (y con pythonw hasta daría error). Por eso, ANTES de cualquier print,
+    # cambiamos la "salida" del programa: en vez de la pantalla, un archivo de texto (la bitácora).
+    if automatico:
+        # sys.stdout = a dónde van los print.  sys.stderr = a dónde van los mensajes de error.
+        # "a" = agregar al final, para que se junte la historia de todas las veces que corre.
+        bitacora = open(ARCHIVO_BITACORA, "a", encoding="utf-8")
+        sys.stdout = bitacora
+        sys.stderr = bitacora
+        print()
+        print("#" * 70)   # "#" * 70 = el símbolo # repetido 70 veces: una rayita para separar
+        print("Corrida automática:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+    for argumento in argumentos:
+        if argumento not in OPCIONES_VALIDAS:
+            # Si escribes mal una opción (por ejemplo --deverdad), es mejor PARAR que adivinar.
+            print(f'No conozco la opción "{argumento}".')
+            print(AYUDA)
+            sys.exit(1)  # sys.exit() termina el programa aquí mismo (1 = "terminó con error")
+
+    if "--ayuda" in argumentos:
+        print(AYUDA)
+        sys.exit(0)  # 0 = "terminó bien"
+
+    if automatico and "--deshacer" in argumentos:
+        print("--automatico solo sirve para organizar, no para deshacer.")
+        sys.exit(1)
+
+    if "--deshacer" in argumentos:
         deshacer()
+    else:
+        faltan = carpetas_que_faltan()
+        if len(faltan) > 0:
+            for carpeta in faltan:
+                print("No encuentro esta carpeta:", carpeta)
+            print("Revisa el nombre en la CONFIGURACIÓN de organizador.py.")
+            sys.exit(1)
+        organizar()
 # =========================================================
 
 
-# Aquí arranca todo: llamamos al programa principal.
-main()
+# Aquí arranca todo... pero SOLO si corriste ESTE archivo.
+# Python le pone a cada archivo una variable escondida, __name__:
+#   - si lo corres tú (python organizador.py), __name__ vale "__main__"
+#   - si otro programa hace "import organizador", __name__ vale "organizador"
+# Así, la ventana puede usar las reglas sin que el programa arranque solo y mueva cosas.
+if __name__ == "__main__":
+    main()
